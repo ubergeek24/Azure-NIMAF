@@ -1,0 +1,33 @@
+name: NIMAF offline CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Pester 5
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.7.1 -MaximumVersion 5.99.99 -Scope CurrentUser -Force -SkipPublisherCheck
+      - name: Offline Pester suite
+        shell: pwsh
+        run: |
+          ./scripts/Invoke-OfflineTests.ps1
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pester-${{ matrix.os }}
+          path: artifacts/*.xml
+          if-no-files-found: warn

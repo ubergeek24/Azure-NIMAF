@@ -1,0 +1,4 @@
+TestCase,ResponseFixture,ExpectedResult,ExecutionStatus
+MOCK-001,graph-page1.json,Two resources,NotExecuted
+MOCK-002,graph-empty.json,Pagination completes,NotExecuted
+MOCK-003,graph-error.json,Authorization failure surfaced,NotExecuted

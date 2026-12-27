@@ -1,0 +1,16 @@
+Field,Value,Required,Notes
+TenantId,,Yes,Microsoft Entra tenant GUID
+SubscriptionId,,Yes,Start with one authorized test subscription
+SubscriptionName,,Recommended,Friendly name
+ManagementGroupId,,Optional,Only if testing management-group scope
+AzureCloud,AzureCloud,Yes,Public or sovereign cloud
+RegionScope,,Yes,Comma-separated regions or All
+ResourceGroupScope,,Optional,Limit initial test scope
+AuthenticationMode,Interactive,Yes,Interactive or ManagedIdentity or ServicePrincipal
+IdentityObjectId,,Optional,For RBAC validation
+RBACScope,,Yes,Subscription or management group
+DiscoveryModules,VNet;Subnet;Peering;NSG;UDR,Yes,Start small
+OutputLocation,,Yes,Local secure directory
+PowerShellVersion,,Yes,Output of pwsh --version
+AzureCliVersion,,Yes,Output of az version
+GitHubStagingRepo,,Optional,OWNER/REPO if workflow validation is desired

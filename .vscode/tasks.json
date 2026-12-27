@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "NIMAF: Static Validate",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/Invoke-AzureNIMAF.ps1",
+        "-Mode",
+        "Validate"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "NIMAF: Run Pester",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Invoke-Pester ./tests -Output Detailed"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "NIMAF: Discover",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/Invoke-AzureNetworkInventory.ps1"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "Name": "Azure-NIMAF-Inventory-Reader",
+  "IsCustom": true,
+  "Description": "Network-focused management-plane inventory read",
+  "Actions": [
+    "Microsoft.Network/*/read",
+    "Microsoft.Resources/subscriptions/read",
+    "Microsoft.Resources/subscriptions/resourceGroups/read",
+    "Microsoft.Management/managementGroups/read",
+    "Microsoft.Authorization/roleAssignments/read",
+    "Microsoft.Compute/virtualMachines/read",
+    "Microsoft.Storage/storageAccounts/read"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/providers/Microsoft.Management/managementGroups/REPLACE_WITH_ROOT_MANAGEMENT_GROUP_ID"
+  ]
+}

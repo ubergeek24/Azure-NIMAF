@@ -1,0 +1,5 @@
+{
+  "ExpectedTenantId": "REPLACE_WITH_TENANT_GUID",
+  "RootManagementGroupId": "REPLACE_WITH_ROOT_MANAGEMENT_GROUP_ID",
+  "OutputDirectory": "output"
+}

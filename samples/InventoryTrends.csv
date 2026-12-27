@@ -1,0 +1,3 @@
+SubscriptionId,Category,PreviousCount,CurrentCount,Delta,Status,Reason
+sub-demo-a,VirtualNetworks,3,4,1,Comparable,Synthetic counts
+sub-demo-b,Subnets,7,0,,NotComparable,Synthetic failed scope

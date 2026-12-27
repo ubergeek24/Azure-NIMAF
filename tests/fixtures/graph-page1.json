@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-demo/providers/Microsoft.Network/virtualNetworks/vnet-a",
+      "name": "vnet-a",
+      "type": "microsoft.network/virtualnetworks",
+      "subscriptionId": "00000000-0000-0000-0000-000000000001",
+      "resourceGroup": "rg-demo",
+      "location": "eastus",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.10.0.0/16"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "app",
+            "properties": {
+              "addressPrefix": "10.10.1.0/24"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-demo/providers/Microsoft.Network/networkSecurityGroups/nsg-a",
+      "name": "nsg-a",
+      "type": "microsoft.network/networksecuritygroups",
+      "subscriptionId": "00000000-0000-0000-0000-000000000001",
+      "resourceGroup": "rg-demo",
+      "location": "eastus",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "AllowHttps",
+            "properties": {
+              "priority": 100,
+              "access": "Allow",
+              "direction": "Inbound",
+              "destinationPortRange": "443"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

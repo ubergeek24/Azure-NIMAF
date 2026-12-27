@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "NIMAF: Validate",
+      "type": "PowerShell",
+      "request": "launch",
+      "script": "${workspaceFolder}/Invoke-AzureNIMAF.ps1",
+      "args": [
+        "-Mode",
+        "Validate"
+      ],
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "files.eol": "\n",
+  "powershell.scriptAnalysis.enable": true,
+  "editor.formatOnSave": false,
+  "files.exclude": {
+    "**/.git": true
+  }
+}
