@@ -1,0 +1,2 @@
+FindingId,SubscriptionId,Category,Priority,Finding,Recommendation,Evidence,Validation,Owner,DueDate,Status,AutoRemediate
+COLLECT-sub-demo-c,sub-demo-c,SubscriptionCollection,Critical,Collection failed,Verify RBAC and retry,Failed,Repeat collection,Unassigned,,Proposed,No

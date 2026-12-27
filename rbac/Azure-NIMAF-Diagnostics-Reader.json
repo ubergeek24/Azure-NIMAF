@@ -1,0 +1,15 @@
+{
+  "Name": "Azure-NIMAF-Diagnostics-Reader",
+  "IsCustom": true,
+  "Description": "Optional explicit network diagnostic operations requiring approval",
+  "Actions": [
+    "Microsoft.Network/networkInterfaces/effectiveRouteTable/action",
+    "Microsoft.Network/networkInterfaces/effectiveNetworkSecurityGroups/action"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/providers/Microsoft.Management/managementGroups/REPLACE_WITH_ROOT_MANAGEMENT_GROUP_ID"
+  ]
+}

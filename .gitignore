@@ -1,0 +1,29 @@
+output/
+*.log
+.vscode/.ropeproject
+
+.ignore
+# Generated inventory and reports
+output/
+artifacts/
+reports/
+logs/
+*.log
+
+# Credentials and secrets
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+*.secret
+secrets/
+
+# Local configuration
+config/Phase0Settings.local.json
+config/SubscriptionScope.local.csv
+config/RegionScope.local.csv
+
+# Temporary files
+*.tmp
+*.bak

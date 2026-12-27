@@ -1,0 +1,2 @@
+SubscriptionId,ResourceId,Type,Change,Note
+sub-demo-a,/subscriptions/demo/resourceGroups/rg/providers/Microsoft.Network/virtualNetworks/vnet1,microsoft.network/virtualnetworks,PropertiesChangedObserved,Synthetic snapshot difference
