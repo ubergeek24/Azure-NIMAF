@@ -1,5 +1,5 @@
 {
-  "ExpectedTenantId": "REPLACE_WITH_TENANT_GUID",
-  "RootManagementGroupId": "REPLACE_WITH_ROOT_MANAGEMENT_GROUP_ID",
-  "OutputDirectory": "output"
+  "ExpectedTenantId": "f9c42f00-26e1-4a1e-9674-b4cbe7452d0b",
+  "RootManagementGroupId": "f9c42f00-26e1-4a1e-9674-b4cbe7452d0b",
+  "OutputDirectory": "C:\\pmw_stuff\\Azure-NIMAF-Out"
 }
