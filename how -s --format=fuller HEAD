@@ -1,7 +1,0 @@
-[33mcommit 6c5db3d7bb616543d9438845021e1fd2526bb406[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;33mtag: [m[1;33mv3.4.0-offline-baseline[m[33m)[m
-Author:     ubergeek24 <38093810+ubergeek24@users.noreply.github.com>
-AuthorDate: Sun Dec 27 18:58:38 2026 -0500
-Commit:     ubergeek24 <38093810+ubergeek24@users.noreply.github.com>
-CommitDate: Sun Dec 27 18:58:38 2026 -0500
-
-    test: establish Azure-NIMAF v3.4 offline baseline
