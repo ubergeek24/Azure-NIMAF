@@ -11,18 +11,28 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        pester: ['5.7.1','6.3.0']
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout repository
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Install Pester 5
+      - name: Install Pester
         shell: pwsh
+        env:
+          PESTER_VERSION: ${{ matrix.pester }}
         run: |
-          Install-Module Pester -MinimumVersion 5.7.1 -MaximumVersion 5.99.99 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module Pester -RequiredVersion $env:PESTER_VERSION -Scope CurrentUser -Force -SkipPublisherCheck
       - name: Offline Pester suite
         shell: pwsh
+        env:
+          PESTER_VERSION: ${{ matrix.pester }}
         run: |
+          Import-Module Pester `
+              -RequiredVersion $env:PESTER_VERSION `
+              -Force `
+              -ErrorAction Stop
           ./scripts/Invoke-OfflineTests.ps1
       - name: Upload test results
         if: always()
@@ -30,4 +40,4 @@ jobs:
         with:
           name: pester-${{ matrix.os }}
           path: artifacts/*.xml
-          if-no-files-found: warn
+          if-no-files-found: error
