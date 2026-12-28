@@ -13,7 +13,7 @@ Describe 'End-to-end offline fixture' {
   Export-NimafNormalized -RawJson (Join-Path $dir 'raw.json') -OutputDirectory (Join-Path $dir 'norm')
   @(Import-Csv (Join-Path $dir 'norm/Subnets.csv')).Count|Should -Be 1
   @(Import-Csv (Join-Path $dir 'norm/Peerings.csv')).Count|Should -Be 1
-  [pscustomobject]@{Kind='subnet';ResourceId='subnet-1';VNetId=$fixture[0].id;Status='ServiceAPIObserved'}|Export-Csv (Join-Path $dir 'service.csv') -NoTypeInformation
+  [pscustomobject]@{Kind='subnet';ResourceId='subnet-1';VNetId=$fixture[0].id;Status='ServiceAPIObserved'}|Export-Csv (Join-Path $dir 'service.csv')
   $r=@(Compare-NimafChildren -NormalizedCsv (Join-Path $dir 'norm/Subnets.csv') -ServiceCsv (Join-Path $dir 'service.csv') -Kind subnet -OutputCsv (Join-Path $dir 'comp.csv'))
   $r[0].Status|Should -Be 'Matched'
   Remove-Item $dir -Recurse -Force

@@ -10,20 +10,20 @@ Describe 'Compare-NimafRuns snapshot changes' {
   $script:type='microsoft.network/virtualnetworks'
   $script:rid='/subscriptions/sub1/resourceGroups/rg/providers/Microsoft.Network/virtualNetworks/v1'
   foreach($p in @($script:previous,$script:current)){
-   [pscustomobject]@{SubscriptionId=$script:sub;Category='VirtualNetworks';Count=1;Status='GraphQuerySucceeded'} | Export-Csv (Join-Path $p 'CombinedCoverage.csv') -NoTypeInformation
-   [pscustomobject]@{SubscriptionId=$script:sub;Status='GraphQuerySucceeded'} | Export-Csv (Join-Path $p 'SubscriptionCollectionStatus.csv') -NoTypeInformation
+   [pscustomobject]@{SubscriptionId=$script:sub;Category='VirtualNetworks';Count=1;Status='GraphQuerySucceeded'} | Export-Csv (Join-Path $p 'CombinedCoverage.csv')
+   [pscustomobject]@{SubscriptionId=$script:sub;Status='GraphQuerySucceeded'} | Export-Csv (Join-Path $p 'SubscriptionCollectionStatus.csv')
    New-Item (Join-Path $p $script:sub) -ItemType Directory | Out-Null
   }
  }
  AfterEach {Remove-Item $script:base -Recurse -Force}
  It 'Calculates count deltas when both collection statuses succeed' {
-  [pscustomobject]@{SubscriptionId=$script:sub;Category='VirtualNetworks';Count=3;Status='GraphQuerySucceeded'} | Export-Csv (Join-Path $script:current 'CombinedCoverage.csv') -NoTypeInformation
+  [pscustomobject]@{SubscriptionId=$script:sub;Category='VirtualNetworks';Count=3;Status='GraphQuerySucceeded'} | Export-Csv (Join-Path $script:current 'CombinedCoverage.csv')
   $r=@(Compare-NimafRuns -PreviousRun $script:previous -CurrentRun $script:current -OutputDirectory $script:reports)
   $r[0].Status | Should -Be 'Comparable'
   $r[0].Delta | Should -Be 2
  }
  It 'Does not claim a delta when current collection failed' {
-  [pscustomobject]@{SubscriptionId=$script:sub;Category='VirtualNetworks';Count=0;Status='Failed'} | Export-Csv (Join-Path $script:current 'CombinedCoverage.csv') -NoTypeInformation
+  [pscustomobject]@{SubscriptionId=$script:sub;Category='VirtualNetworks';Count=0;Status='Failed'} | Export-Csv (Join-Path $script:current 'CombinedCoverage.csv')
   $r=@(Compare-NimafRuns -PreviousRun $script:previous -CurrentRun $script:current -OutputDirectory $script:reports)
   $r[0].Status | Should -Be 'NotComparable'
   $r[0].Delta | Should -Be ''
