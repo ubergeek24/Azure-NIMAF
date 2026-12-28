@@ -24,7 +24,7 @@ $keys = @(
   $valid=($a -and $b -and $a.Status -eq 'GraphQuerySucceeded' -and $b.Status -eq 'GraphQuerySucceeded')
   [pscustomobject]@{SubscriptionId=($key -split '\|')[0];Category=($key -split '\|')[1];PreviousCount=$(if($a){$a.Count}else{''});CurrentCount=$(if($b){$b.Count}else{''});Delta=$(if($valid){[int]$b.Count-[int]$a.Count}else{''});Status=$(if($valid){'Comparable'}else{'NotComparable'});Reason=$(if($valid){'Both queries succeeded; counts are observations'}else{'Missing or failed scope in at least one run'})}
  })
- $trends | Export-Csv (Join-Path $OutputDirectory 'InventoryTrends.csv') -NoTypeInformation
+ $trends | Export-Csv (Join-Path $OutputDirectory 'InventoryTrends.csv')
  $changes=[System.Collections.Generic.List[object]]::new()
  $oldStatus=@{};foreach($x in $old){$oldStatus["$($x.SubscriptionId)|$($x.Category)"]=$x.Status}
  $newStatus=@{};foreach($x in $new){$newStatus["$($x.SubscriptionId)|$($x.Category)"]=$x.Status}
@@ -50,7 +50,7 @@ $keys = @(
    if($state -ne 'UnchangedObserved'){$changes.Add([pscustomobject]@{SubscriptionId=$sub;ResourceId=$id;Type=$category;Change=$state;Note='Observed snapshot difference; verify before remediation'})}
   }
  }
- if($changes.Count){$changes | Export-Csv (Join-Path $OutputDirectory 'ResourceChanges.csv') -NoTypeInformation}else{'SubscriptionId,ResourceId,Type,Change,Note' | Set-Content (Join-Path $OutputDirectory 'ResourceChanges.csv')}
+ if($changes.Count){$changes | Export-Csv (Join-Path $OutputDirectory 'ResourceChanges.csv')}else{'SubscriptionId,ResourceId,Type,Change,Note' | Set-Content (Join-Path $OutputDirectory 'ResourceChanges.csv')}
  return $trends
 }
 Export-ModuleMember -Function Compare-NimafRuns

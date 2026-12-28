@@ -17,7 +17,7 @@ function Export-NimafRemediation {
   $items.Add([pscustomobject]@{FindingId="TREND-$([guid]::NewGuid().ToString('N').Substring(0,8))";SubscriptionId=$r.SubscriptionId;Category=$r.Type;Priority='High';Finding='Resource missing from current observation';Recommendation='Confirm resource state in Azure and inspect collection logs before treating as deletion';Evidence=$r.ResourceId;Validation='Read resource by ID and compare snapshots';Owner='Unassigned';DueDate='';Status='Proposed';AutoRemediate='No'})
  }}
  $path=Join-Path $OutputDirectory 'RemediationRecommendations.csv'
- if($items.Count){$items | Export-Csv $path -NoTypeInformation}else{'FindingId,SubscriptionId,Category,Priority,Finding,Recommendation,Evidence,Validation,Owner,DueDate,Status,AutoRemediate' | Set-Content $path}
+ if($items.Count){$items | Export-Csv $path}else{'FindingId,SubscriptionId,Category,Priority,Finding,Recommendation,Evidence,Validation,Owner,DueDate,Status,AutoRemediate' | Set-Content $path}
  return $path
 }
 Export-ModuleMember -Function Export-NimafRemediation

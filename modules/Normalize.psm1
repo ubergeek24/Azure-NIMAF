@@ -19,6 +19,6 @@ function Export-NimafNormalized {
    '^microsoft.network/privatednszones$' {foreach($l in @($p.virtualNetworkLinks|Where-Object {$_})){$tables.PrivateDNSLinks += [pscustomobject]@{ZoneId=$r.id;Link=$l.name;VNetId=$l.properties.virtualNetwork.id}}}
   }
  }
- foreach($name in $tables.Keys){$path=Join-Path $OutputDirectory "$name.csv";if(@($tables[$name]).Count){$tables[$name]|Export-Csv $path -NoTypeInformation}else{'NoRows'|Set-Content $path}}
+ foreach($name in $tables.Keys){$path=Join-Path $OutputDirectory "$name.csv";if(@($tables[$name]).Count){$tables[$name]|Export-Csv $path}else{'NoRows'|Set-Content $path}}
 }
 Export-ModuleMember -Function Export-NimafNormalized

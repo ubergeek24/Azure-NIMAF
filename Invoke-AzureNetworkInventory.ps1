@@ -15,5 +15,5 @@ $statuses=@(foreach($s in $scope){
  if($id -notin @($visible|ForEach-Object {$_.id})){[pscustomobject]@{SubscriptionId=$id;Status='NotVisible';Details='Not authorized or not listed'};continue}
  try{$null=Export-NimafInventory -SubscriptionId $id -OutputDirectory (Join-Path $run $id) -TypesFile (Join-Path $PSScriptRoot 'config/InventoryTypes.json') -Regions $regions;[pscustomobject]@{SubscriptionId=$id;Status='GraphQuerySucceeded';Details='ARG observations collected'}}catch{[pscustomobject]@{SubscriptionId=$id;Status='Failed';Details=$_.Exception.Message}}
 })
-$statuses|Export-Csv (Join-Path $run 'SubscriptionCollectionStatus.csv') -NoTypeInformation
+$statuses|Export-Csv (Join-Path $run 'SubscriptionCollectionStatus.csv')
 Write-Host "Inventory run: $run"

@@ -6,7 +6,7 @@ function Compare-NimafChildren {
  $exp=@{};foreach($r in $expected){$exp[$r.ResourceId.ToLowerInvariant()]=$true}
  $rows=@(foreach($r in $expected){[pscustomobject]@{Kind=$Kind;ResourceId=$r.ResourceId;Status=$(if($lookup.ContainsKey($r.ResourceId.ToLowerInvariant())){'Matched'}elseif(@($failed|Where-Object {$_.VNetId -eq $r.VNetId}).Count){'NotVerified'}else{'ARGOnly'})}})
  $rows+=@(foreach($r in $actual){if(-not $exp.ContainsKey($r.ResourceId.ToLowerInvariant())){[pscustomobject]@{Kind=$Kind;ResourceId=$r.ResourceId;Status='ServiceOnly'}}})
- if($rows.Count){$rows|Export-Csv $OutputCsv -NoTypeInformation}else{'Kind,ResourceId,Status'|Set-Content $OutputCsv}
+ if($rows.Count){$rows|Export-Csv $OutputCsv}else{'Kind,ResourceId,Status'|Set-Content $OutputCsv}
  return $rows
 }
 function Invoke-NimafReconciliation {
@@ -21,7 +21,7 @@ function Invoke-NimafReconciliation {
    foreach($item in @(($output|Out-String|ConvertFrom-Json -Depth 100))){[pscustomobject]@{VNetId=$v.ResourceId;Kind=$kind;ResourceId=$item.id;Status='ServiceAPIObserved';Detail=$item.name}}
   }
  })
- if($rows.Count){$rows|Export-Csv (Join-Path $OutputDirectory 'ServiceAPIObservations.csv') -NoTypeInformation}else{'VNetId,Kind,ResourceId,Status,Detail'|Set-Content (Join-Path $OutputDirectory 'ServiceAPIObservations.csv')}
+ if($rows.Count){$rows|Export-Csv (Join-Path $OutputDirectory 'ServiceAPIObservations.csv')}else{'VNetId,Kind,ResourceId,Status,Detail'|Set-Content (Join-Path $OutputDirectory 'ServiceAPIObservations.csv')}
  return $rows
 }
 Export-ModuleMember -Function Compare-NimafChildren,Invoke-NimafReconciliation

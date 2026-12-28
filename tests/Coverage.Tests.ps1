@@ -54,12 +54,12 @@ Describe 'Export-NimafCombinedCoverage offline integration' {
             $folder = Join-Path $script:run $id
             New-Item -Path $folder -ItemType Directory | Out-Null
             [pscustomobject]@{SubscriptionId=$id;Category='VirtualNetworks';ResourceType='microsoft.network/virtualnetworks';Count=2;Status='GraphQuerySucceeded';Note=''} |
-                Export-Csv (Join-Path $folder 'InventoryCoverage.csv') -NoTypeInformation
+                Export-Csv (Join-Path $folder 'InventoryCoverage.csv')
         }
         @(
             [pscustomobject]@{SubscriptionId='sub-a';Status='GraphQuerySucceeded';Details='OK'},
             [pscustomobject]@{SubscriptionId='sub-c';Status='Failed';Details='AuthorizationFailed'}
-        ) | Export-Csv (Join-Path $script:run 'SubscriptionCollectionStatus.csv') -NoTypeInformation
+        ) | Export-Csv (Join-Path $script:run 'SubscriptionCollectionStatus.csv')
         $null = Export-NimafCombinedCoverage -InventoryRun $script:run
         $rows = @(Import-Csv (Join-Path $script:run 'CombinedCoverage.csv'))
         $rows.Count | Should -Be 3
@@ -76,7 +76,7 @@ Describe 'Export-NimafCombinedCoverage offline integration' {
         @(
             [pscustomobject]@{Status='Matched'},
             [pscustomobject]@{Status='Matched'}
-        ) | Export-Csv (Join-Path $rec 'subnet-Comparison.csv') -NoTypeInformation
+        ) | Export-Csv (Join-Path $rec 'subnet-Comparison.csv')
         $null = Export-NimafCombinedCoverage -InventoryRun $script:run
         $rows = @(Import-Csv (Join-Path $script:run 'ReconciliationConfidence.csv'))
         $rows.Count | Should -Be 2
@@ -87,8 +87,8 @@ Describe 'Export-NimafCombinedCoverage offline integration' {
         $folder = Join-Path $script:run 'sub-a'
         $rec = Join-Path $folder 'reconciliation'
         New-Item -Path $rec -ItemType Directory -Force | Out-Null
-        [pscustomobject]@{Status='Matched'} | Export-Csv (Join-Path $rec 'subnet-Comparison.csv') -NoTypeInformation
-        [pscustomobject]@{Kind='subnet';Status='CollectionFailed'} | Export-Csv (Join-Path $rec 'ServiceAPIObservations.csv') -NoTypeInformation
+        [pscustomobject]@{Status='Matched'} | Export-Csv (Join-Path $rec 'subnet-Comparison.csv')
+        [pscustomobject]@{Kind='subnet';Status='CollectionFailed'} | Export-Csv (Join-Path $rec 'ServiceAPIObservations.csv')
         $null = Export-NimafCombinedCoverage -InventoryRun $script:run
         $row = Import-Csv (Join-Path $script:run 'ReconciliationConfidence.csv') | Where-Object Category -eq 'subnet'
         $row.Confidence | Should -Be 'Unknown'
