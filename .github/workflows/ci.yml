@@ -38,6 +38,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: pester-${{ matrix.os }}
-          path: artifacts/*.xml
+          name: pester-${{ matrix.os }}-${{ matrix.pester }}
+          path: artifacts/pester-results.xml
           if-no-files-found: error
