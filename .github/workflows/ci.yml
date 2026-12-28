@@ -11,14 +11,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        pester: ['5.7.1','6.3.0']
+        pester: ['5.7.1', '6.3.0']
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Install Pester
+      - name: Install exact Pester version
         shell: pwsh
         env:
           PESTER_VERSION: ${{ matrix.pester }}
@@ -29,10 +28,6 @@ jobs:
         env:
           PESTER_VERSION: ${{ matrix.pester }}
         run: |
-          Import-Module Pester `
-              -RequiredVersion $env:PESTER_VERSION `
-              -Force `
-              -ErrorAction Stop
           ./scripts/Invoke-OfflineTests.ps1
       - name: Upload test results
         if: always()
