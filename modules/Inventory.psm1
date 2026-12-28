@@ -31,10 +31,10 @@ function Export-NimafInventory {
   $rows=@($all|Where-Object {$_.type -ieq $type.Value})
   $flat=@(foreach($r in $rows){[pscustomobject]@{ResourceId=$r.id;Name=$r.name;SubscriptionId=$SubscriptionId;ResourceGroup=$r.resourceGroup;Region=$r.location;Type=$r.type;PropertiesJson=($r.properties|ConvertTo-Json -Depth 100 -Compress)}})
   $path=Join-Path $OutputDirectory "$($type.Name).csv"
-  if($flat.Count){$flat|Export-Csv $path -NoTypeInformation}else{'ResourceId,Name,SubscriptionId,ResourceGroup,Region,Type,PropertiesJson'|Set-Content $path}
+  if($flat.Count){$flat|Export-Csv $path}else{'ResourceId,Name,SubscriptionId,ResourceGroup,Region,Type,PropertiesJson'|Set-Content $path}
   [pscustomobject]@{SubscriptionId=$SubscriptionId;Category=$type.Name;ResourceType=$type.Value;Count=$rows.Count;Status='GraphQuerySucceeded';Note='ARG observation only; child resource reconciliation may be needed'}
  })
- $summary|Export-Csv (Join-Path $OutputDirectory 'InventoryCoverage.csv') -NoTypeInformation
+ $summary|Export-Csv (Join-Path $OutputDirectory 'InventoryCoverage.csv')
  return $summary
 }
 Export-ModuleMember -Function Invoke-NimafCli,Get-NimafGraphResources,Export-NimafInventory
