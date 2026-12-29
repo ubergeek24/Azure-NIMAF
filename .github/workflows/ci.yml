@@ -36,3 +36,39 @@ jobs:
           name: pester-${{ matrix.os }}-${{ matrix.pester }}
           path: artifacts/pester-results.xml
           if-no-files-found: error
+  coverage-gate:
+    name: Coverage 95 Percent
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        pester: ['5.7.1', '6.3.0']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Pester
+        shell: pwsh
+        env:
+          PESTER_VERSION: ${{ matrix.pester }}
+        run: |
+          Install-Module Pester -RequiredVersion $env:PESTER_VERSION -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Run coverage validation
+        shell: pwsh
+        env:
+          PESTER_VERSION: ${{ matrix.pester }}
+        run: |
+          ./scripts/Invoke-CoverageTests.ps1
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nimaf-coverage-${{ matrix.os }}-pester-${{ matrix.pester }}
+          path: |
+            artifacts/coverage.xml
+            artifacts/coverage-summary.json
+            artifacts/pester.xml
+          if-no-files-found: error

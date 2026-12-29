@@ -9,6 +9,7 @@ artifacts/
 reports/
 logs/
 *.log
+dist/
 
 # Credentials and secrets
 .env
@@ -27,3 +28,18 @@ config/RegionScope.local.csv
 # Temporary files
 *.tmp
 *.bak
+*.crdownload
+
+# Local maintenance backups
+.nimaf-*-backup/
+
+
+# PowerShell temporary files
+*.ps1.bak
+*.psm1.bak
+
+# Local secrets
+.env
+.env.*
+*.pfx
+*.key
