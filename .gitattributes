@@ -1,3 +1,20 @@
 # GitHub Actions workflows
 .github/workflows/*.yml text eol=lf
 .github/workflows/*.yaml text eol=lf
+
+# PowerShell source files
+*.ps1 text eol=lf
+*.psm1 text eol=lf
+*.psd1 text eol=lf
+
+# Web assets
+*.html text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+
+# Configuration and documentation
+*.json text eol=lf
+*.md text eol=lf
+
+# Dashboard HTML
+dashboard/*.html text eol=lf
