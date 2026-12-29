@@ -1,2 +1,405 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Azure NIMAF Coverage</title><style>body{font:16px system-ui;max-width:1050px;margin:auto;padding:24px;color:#192c40}table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px solid #aab6c4;text-align:left}button,input{padding:8px;margin:6px}button:focus-visible,input:focus-visible{outline:3px solid orange}@media print{button,input,label{display:none}body{color:#111}@page{size:A4 landscape;margin:12mm}tr{break-inside:avoid}}</style><h1>Azure-NIMAF Combined Coverage</h1><p>Load the local CSV reports, then choose Export to PDF and Save as PDF in Edge.</p><label>Coverage <input id="cov" type="file" accept=".csv"></label><label>Confidence <input id="conf" type="file" accept=".csv"></label><button id="print" type="button">Export to PDF</button><p id="status" role="status" aria-live="polite">No data loaded</p><h2>Resource observations</h2><table><thead><tr><th>Subscription</th><th>Category</th><th>Count</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table><h2>Reconciliation agreement</h2><p>Confidence indicates source agreement, not completeness.</p><table><thead><tr><th>Subscription</th><th>Category</th><th>Match rate</th><th>Confidence</th></tr></thead><tbody id="ratings"></tbody></table><script>function parse(t){let lines=t.trim().split(/?
-/).map(x=>x.split(',')),h=lines.shift();return lines.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]||''])))}function show(file,id,keys){file.addEventListener('change',async()=>{if(!file.files.length)return;let data=parse(await file.files[0].text()),body=document.getElementById(id);body.replaceChildren();for(let x of data){let tr=document.createElement('tr');for(let k of keys){let td=document.createElement('td');td.textContent=x[k]||'';tr.append(td)}body.append(tr)}document.getElementById('status').textContent=data.length+' '+id+' rows loaded'})}show(document.getElementById('cov'),'rows',['SubscriptionId','Category','Count','Status']);show(document.getElementById('conf'),'ratings',['SubscriptionId','Category','MatchRate','Confidence']);document.getElementById('print').addEventListener('click',()=>window.print());</script></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Azure NIMAF Coverage</title><style>body{font:16px system-ui;max-width:1050px;margin:auto;padding:24px;color:#192c40}table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px solid #aab6c4;text-align:left}button,input{padding:8px;margin:6px}button:focus-visible,input:focus-visible{outline:3px solid orange}@media print{button,input,label{display:none}body{color:#111}@page{size:A4 landscape;margin:12mm}tr{break-inside:avoid}}</style><h1>Azure-NIMAF Combined Coverage</h1><p>Load the local CSV reports, then choose Export to PDF and Save as PDF in Edge.</p><label>Coverage <input id="cov" type="file" accept=".csv"></label><label>Confidence <input id="conf" type="file" accept=".csv"></label><button id="print" type="button">Export to PDF</button><p id="status" role="status" aria-live="polite">No data loaded</p><h2>Resource observations</h2><table><thead><tr><th>Subscription</th><th>Category</th><th>Count</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table><h2>Reconciliation agreement</h2><p>Confidence indicates source agreement, not completeness.</p><table><thead><tr><th>Subscription</th><th>Category</th><th>Match rate</th><th>Confidence</th></tr></thead><tbody id="ratings"></tbody></table><script>
+"use strict";
+
+/*
+ * Azure-NIMAF CSV Parser
+ *
+ * Supports:
+ * - RFC 4180-style quoted fields
+ * - Escaped double quotes
+ * - Embedded commas
+ * - Embedded line breaks
+ * - CRLF and LF
+ * - UTF-8 BOM
+ * - Column validation
+ */
+
+function parseCSV(text) {
+
+    if (typeof text !== "string" || !text.trim()) {
+        throw new Error("CSV file is empty.");
+    }
+
+    // Remove UTF-8 BOM if present.
+    text = text.replace(/^\uFEFF/, "");
+
+    const records = [];
+
+    let record = [];
+    let field = "";
+    let inQuotes = false;
+    let afterQuote = false;
+    let fieldStarted = false;
+
+    for (let i = 0; i < text.length; i++) {
+
+        const char = text[i];
+
+        if (inQuotes) {
+
+            if (char === '"') {
+
+                if (text[i + 1] === '"') {
+                    field += '"';
+                    i++;
+                }
+                else {
+                    inQuotes = false;
+                    afterQuote = true;
+                }
+
+            }
+            else {
+                field += char;
+            }
+
+            continue;
+        }
+
+        if (afterQuote) {
+
+            if (
+                char !== "," &&
+                char !== "\r" &&
+                char !== "\n"
+            ) {
+                throw new Error(
+                    "Unexpected character after closing quote."
+                );
+            }
+
+            afterQuote = false;
+        }
+
+        if (char === '"') {
+
+            if (fieldStarted || field.length > 0) {
+                throw new Error(
+                    "Unexpected quote inside unquoted CSV field."
+                );
+            }
+
+            inQuotes = true;
+            fieldStarted = true;
+        }
+
+        else if (char === ",") {
+
+            record.push(field);
+
+            field = "";
+            fieldStarted = false;
+        }
+
+        else if (char === "\r" || char === "\n") {
+
+            record.push(field);
+            records.push(record);
+
+            record = [];
+            field = "";
+            fieldStarted = false;
+
+            // Handle Windows CRLF.
+            if (char === "\r" && text[i + 1] === "\n") {
+                i++;
+            }
+        }
+
+        else {
+
+            field += char;
+            fieldStarted = true;
+        }
+    }
+
+    if (inQuotes) {
+        throw new Error("CSV contains an unterminated quoted field.");
+    }
+
+    // Preserve the final record if it does not end with a newline.
+    if (record.length > 0 || fieldStarted || field.length > 0) {
+        record.push(field);
+        records.push(record);
+    }
+
+    if (records.length === 0) {
+        throw new Error("CSV contains no records.");
+    }
+
+    const headers = records.shift().map(
+        header => header.trim()
+    );
+
+    if (headers.some(header => !header)) {
+        throw new Error("CSV contains an empty column name.");
+    }
+
+    if (new Set(headers).size !== headers.length) {
+        throw new Error("CSV contains duplicate column names.");
+    }
+
+    const data = [];
+
+    records.forEach((values, index) => {
+
+        // Ignore completely blank records.
+        if (
+            values.length === 1 &&
+            values[0].trim() === ""
+        ) {
+            return;
+        }
+
+        if (values.length !== headers.length) {
+
+            throw new Error(
+                `CSV record ${index + 2} has ${values.length} columns; ` +
+                `expected ${headers.length}.`
+            );
+        }
+
+        const row = Object.create(null);
+
+        headers.forEach((header, columnIndex) => {
+            row[header] = values[columnIndex];
+        });
+
+        data.push(row);
+    });
+    records.forEach((values, index) => {
+    // Existing validation...
+    });
+    // Reject CSV files containing headers but no data records.
+    if (data.length === 0) {
+        throw new Error(
+            "CSV contains headers but no data records."
+        );
+    }
+    return {
+        headers,
+        data
+    };
+}
+
+
+/*
+ * Validate required dashboard columns.
+ */
+
+function validateColumns(headers, requiredColumns) {
+
+    const missing = requiredColumns.filter(
+        column => !headers.includes(column)
+    );
+
+    if (missing.length > 0) {
+
+        throw new Error(
+            "Missing required CSV columns: " +
+            missing.join(", ")
+        );
+    }
+}
+
+
+/*
+ * Validate expected data types.
+ */
+
+function validateData(data, type) {
+
+    data.forEach((row, index) => {
+
+        if (!row.SubscriptionId?.trim()) {
+            throw new Error(
+                `Record ${index + 1}: SubscriptionId is empty.`
+            );
+        }
+
+        if (!row.Category?.trim()) {
+            throw new Error(
+                `Record ${index + 1}: Category is empty.`
+            );
+        }
+
+        if (type === "coverage") {
+
+            const count = Number(row.Count);
+
+            if (
+                row.Count.trim() === "" ||
+                !Number.isSafeInteger(count) ||
+                count < 0
+            ) {
+                throw new Error(
+                    `Record ${index + 1}: Invalid resource Count.`
+                );
+            }
+        }
+
+        if (type === "confidence") {
+
+            const rate = Number(row.MatchRate);
+
+            if (
+                row.MatchRate.trim() === "" ||
+                !Number.isFinite(rate) ||
+                rate < 0 ||
+                rate > 100
+            ) {
+                throw new Error(
+                    `Record ${index + 1}: Invalid MatchRate.`
+                );
+            }
+        }
+    });
+}
+
+
+/*
+ * Render validated CSV records.
+ */
+
+function renderTable(tableId, data, columns) {
+
+    const body = document.getElementById(tableId);
+
+    const fragment = document.createDocumentFragment();
+
+    for (const row of data) {
+
+        const tr = document.createElement("tr");
+
+        for (const column of columns) {
+
+            const td = document.createElement("td");
+
+            td.textContent = row[column] ?? "";
+
+            tr.appendChild(td);
+        }
+
+        fragment.appendChild(tr);
+    }
+
+    body.replaceChildren(fragment);
+}
+
+
+/*
+ * File loading and error handling.
+ */
+
+function configureFileLoader(
+    inputId,
+    tableId,
+    requiredColumns,
+    type
+) {
+
+    const input = document.getElementById(inputId);
+
+    const status = document.getElementById("status");
+
+    input.addEventListener("change", async () => {
+
+        if (!input.files.length) {
+            return;
+        }
+
+        try {
+
+            const file = input.files[0];
+
+            const text = await file.text();
+
+            const result = parseCSV(text);
+
+            validateColumns(
+                result.headers,
+                requiredColumns
+            );
+
+            validateData(
+                result.data,
+                type
+            );
+
+            renderTable(
+                tableId,
+                result.data,
+                requiredColumns
+            );
+
+            status.textContent =
+                `${file.name}: ${result.data.length} records loaded successfully.`;
+
+            status.style.color = "#176b38";
+
+            console.info(
+                "Azure-NIMAF CSV loaded:",
+                {
+                    file: file.name,
+                    records: result.data.length,
+                    columns: result.headers
+                }
+            );
+
+        }
+        catch (error) {
+
+            // Do not leave stale results visible after a failed load.
+            document.getElementById(tableId).replaceChildren();
+
+            status.textContent =
+                `CSV loading failed: ${error.message}`;
+
+            status.style.color = "#b42318";
+
+            console.error(
+                "Azure-NIMAF CSV error:",
+                error
+            );
+        }
+    });
+}
+
+
+/*
+ * Initialize dashboard.
+ */
+
+configureFileLoader(
+    "cov",
+    "rows",
+    [
+        "SubscriptionId",
+        "Category",
+        "Count",
+        "Status"
+    ],
+    "coverage"
+);
+
+configureFileLoader(
+    "conf",
+    "ratings",
+    [
+        "SubscriptionId",
+        "Category",
+        "MatchRate",
+        "Confidence"
+    ],
+    "confidence"
+);
+
+
+/*
+ * PDF export.
+ */
+
+document.getElementById("print")
+    .addEventListener("click", () => window.print());
+
+</script></html>
