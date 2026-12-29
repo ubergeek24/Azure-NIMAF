@@ -7,15 +7,25 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
+        pester: ['5.7.1', '6.3.0']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - shell: pwsh
-        run: Install-Module Pester -MinimumVersion 5.7.1 -MaximumVersion 5.99.99 -Scope CurrentUser -Force -SkipPublisherCheck
-      - shell: pwsh
-        run: ./scripts/Invoke-CoverageTests.ps1
+      - name: Install Pester
+        shell: pwsh
+        env:
+          PESTER_VERSION: ${{ matrix.pester }}
+        run: |
+          Install-Module Pester -RequiredVersion $env:PESTER_VERSION -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Run coverage validation
+        shell: pwsh
+        env:
+          PESTER_VERSION: ${{ matrix.pester }}
+        run: |
+          ./scripts/Invoke-CoverageTests.ps1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

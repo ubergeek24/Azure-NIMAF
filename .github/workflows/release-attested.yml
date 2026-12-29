@@ -6,13 +6,28 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        pester: ['5.7.1', '6.3.0']
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
-      - shell: pwsh
-        run: Install-Module Pester -MinimumVersion 5.7.1 -MaximumVersion 5.99.99 -Scope CurrentUser -Force -SkipPublisherCheck
-      - shell: pwsh
-        run: ./scripts/Invoke-CoverageTests.ps1
+        with:
+          persist-credentials: false
+      - name: Install Pester
+        shell: pwsh
+        env:
+          PESTER_VERSION: ${{ matrix.pester }}
+        run: |
+          Install-Module Pester -RequiredVersion $env:PESTER_VERSION -Scope CurrentUser -Force -SkipPublisherCheck
+      - name: Run coverage validation
+        shell: pwsh
+        env:
+          PESTER_VERSION: ${{ matrix.pester }}
+        run: |
+          ./scripts/Invoke-CoverageTests.ps1
   release:
     needs: verify
     runs-on: ubuntu-latest
