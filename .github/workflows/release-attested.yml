@@ -47,6 +47,11 @@ jobs:
           mkdir dist
           git archive --format=zip --output="dist/Azure-NIMAF-${GITHUB_REF_NAME}.zip" HEAD
           (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+      - name: Verify release checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum --check SHA256SUMS.txt
       - name: Sign build provenance
         uses: actions/attest@v4
         with:
